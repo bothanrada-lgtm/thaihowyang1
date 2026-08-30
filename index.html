@@ -1,0 +1,2120 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบบิลรับซื้อยางไทเฮายางพารา</title>
+  <style>
+    :root {
+      --green-900: #173f2a;
+      --green-700: #24734a;
+      --green-100: #e8f2ea;
+      --ink: #16211a;
+      --muted: #627066;
+      --line: #d7e0d8;
+      --paper: #fffefa;
+      --bg: #eef3ef;
+      --gold: #b7791f;
+      --red: #b42318;
+      --shadow: 0 14px 34px rgba(22, 33, 26, .11);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Leelawadee UI", Tahoma, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    button, input, select, textarea { font: inherit; }
+
+    .login-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        linear-gradient(rgba(23, 63, 42, .86), rgba(23, 63, 42, .78)),
+        linear-gradient(135deg, #234b32, #f1f5ec);
+    }
+
+    .login-card {
+      width: min(440px, 100%);
+      background: var(--paper);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.6);
+    }
+
+    .login-card h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      line-height: 1.25;
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: none;
+      grid-template-columns: 260px 1fr;
+    }
+
+    aside {
+      background: var(--green-900);
+      color: white;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      margin-bottom: 20px;
+      padding: 4px 4px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .brand span {
+      color: #d4e7d8;
+      font-size: 16px;
+    }
+
+    nav { display: grid; gap: 8px; }
+
+    .nav-btn {
+      min-height: 54px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 8px;
+      color: #f8fff9;
+      background: rgba(255,255,255,.08);
+      text-align: left;
+      padding: 13px 14px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: #f8fff9;
+      color: var(--green-900);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.25;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+
+    .hint, .muted { color: var(--muted); }
+    .topbar p { margin: 4px 0 0; color: var(--muted); }
+
+    .panel, .metric {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: 16px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric { padding: 15px; }
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 30px;
+      line-height: 1.25;
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 210px;
+      padding: 10px 2px 0;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .chart-col {
+      flex: 1;
+      min-width: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 32px;
+      border-radius: 4px 4px 0 0;
+      background: var(--green-700);
+      min-height: 2px;
+    }
+
+    .chart-value {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .chart-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    .chart-empty {
+      width: 100%;
+      padding: 40px 0 0;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    #sale .topbar {
+      margin-bottom: 10px;
+    }
+
+    #sale .topbar p {
+      display: none;
+    }
+
+    #sale .grid {
+      grid-template-columns: minmax(640px, 1fr) minmax(360px, 430px);
+      gap: 14px;
+    }
+
+    #sale .panel {
+      padding: 14px;
+    }
+
+    #saleForm {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    #saleForm .full {
+      grid-column: 1 / -1;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    #saleForm textarea {
+      min-height: 58px;
+    }
+
+    #saleForm .metrics {
+      margin: 0;
+      grid-template-columns: 1fr;
+    }
+
+    #saleForm .metric {
+      padding: 10px 13px;
+    }
+
+    .weight-lines {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .weight-lines-head,
+    .weight-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 58px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .weight-lines-head {
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .weight-lines-head strong {
+      font-size: 20px;
+    }
+
+    .weight-lines-head .btn {
+      grid-column: 2 / -1;
+      justify-self: end;
+      width: auto;
+      min-height: 46px;
+      font-size: 18px;
+      padding: 8px 14px;
+    }
+
+    .weight-lines-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .weight-row .btn {
+      min-height: 54px;
+      padding: 8px;
+    }
+
+    #saleForm .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 0;
+    }
+
+    #saleForm .btn {
+      width: 100%;
+      min-height: 58px;
+      font-size: 20px;
+    }
+
+    #sale .receipt {
+      max-width: 410px;
+      padding: 14px;
+    }
+
+    #sale .receipt-line {
+      padding: 7px 0;
+    }
+
+    #historyMetrics {
+      margin: 0 0 12px;
+    }
+
+    .print-report {
+      display: none;
+      background: white;
+      color: #111;
+    }
+
+    .print-report h1,
+    .print-report h2,
+    .print-report h3,
+    .print-report p {
+      margin-top: 0;
+    }
+
+    .print-report .report-head {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .print-report .report-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 16px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .print-report .report-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .print-report .report-metric {
+      border: 1px solid #bbb;
+      padding: 8px;
+    }
+
+    .print-report table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .print-report th,
+    .print-report td {
+      border: 1px solid #bbb;
+      padding: 6px;
+      white-space: normal;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    form, .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid #c9d6cb;
+      border-radius: 7px;
+      background: white;
+      color: var(--ink);
+      padding: 12px 13px;
+      outline: none;
+      font-size: 20px;
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-700);
+      box-shadow: 0 0 0 3px rgba(36, 115, 74, .13);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .btn {
+      min-height: 54px;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      cursor: pointer;
+      color: white;
+      background: var(--green-700);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .btn.secondary {
+      color: var(--green-900);
+      background: #e7efe7;
+      border: 1px solid #cbdccc;
+    }
+
+    .btn.warn {
+      color: #70460b;
+      background: #fff2d7;
+      border: 1px solid #e8c47b;
+    }
+
+    .btn.danger {
+      color: var(--red);
+      background: #fff0ef;
+      border: 1px solid #efbbb5;
+    }
+
+    .btn:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar input, .toolbar select { max-width: 260px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--green-100);
+      color: #3d4c40;
+      font-size: 16px;
+    }
+
+    td.wrap { white-space: normal; min-width: 180px; }
+    .number { text-align: right; }
+    tr:last-child td { border-bottom: 0; }
+
+    .receipt {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px;
+      background: white;
+      color: #111;
+      border: 1px solid #d2d2d2;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .receipt h3 {
+      text-align: center;
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .receipt .sub {
+      text-align: center;
+      color: #555;
+      font-size: 17px;
+      margin: 4px 0 14px;
+      white-space: pre-line;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed #bbb;
+      padding: 9px 0;
+      font-size: 18px;
+    }
+
+    .receipt-line strong { text-align: right; }
+
+    .receipt-items {
+      display: grid;
+      gap: 4px;
+      margin: 8px 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .receipt-items-head {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      margin: 10px 0 2px;
+    }
+
+    .receipt-item {
+      display: grid;
+      grid-template-columns: 58px 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 11px 0;
+      border-top: 2px solid #111;
+      border-bottom: 2px solid #111;
+      font-weight: 800;
+      font-size: 24px;
+    }
+
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 34px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .signatures span {
+      border-top: 1px solid #333;
+      padding-top: 7px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border-radius: 999px;
+      background: var(--green-100);
+      color: var(--green-900);
+      padding: 4px 11px;
+      font-size: 16px;
+    }
+
+    .error {
+      color: var(--red);
+      font-weight: 700;
+      min-height: 22px;
+    }
+
+    .empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+      }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid, .two { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      main { padding: 14px; }
+      h2 { font-size: 29px; }
+      .topbar { display: block; }
+      nav, form, .form-grid, .metrics { grid-template-columns: 1fr; }
+      .toolbar input, .toolbar select { max-width: none; }
+      .btn { width: 100%; }
+    }
+
+    @media print {
+      html, body {
+        width: 132mm;
+        min-height: 194mm;
+        margin: 0;
+        background: white;
+      }
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      body.printing-history #printArea,
+      body.printing-summary #printArea,
+      body.printing-history #printArea *,
+      body.printing-summary #printArea * {
+        visibility: hidden;
+      }
+      body.printing-history #historyPrintArea,
+      body.printing-history #historyPrintArea *,
+      body.printing-summary #summaryPrintArea,
+      body.printing-summary #summaryPrintArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 132mm;
+        margin: 0;
+        padding: 0;
+      }
+      .receipt {
+        width: 132mm;
+        max-width: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+        font-size: 16px;
+        page-break-inside: avoid;
+      }
+      .receipt h3 { font-size: 24px; }
+      .receipt .sub { font-size: 16px; margin-bottom: 12px; }
+      .receipt-line { font-size: 16px; padding: 7px 0; }
+      .receipt-items { font-size: 14px; }
+      .receipt-items-head { font-size: 15px; }
+      .receipt-total { font-size: 22px; padding: 10px 0; }
+      .signatures { font-size: 15px; margin-top: 28px; }
+      .print-report {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 132mm;
+        margin: 0;
+        padding: 0;
+        font-size: 14px;
+      }
+      .print-report h1 { font-size: 22px; }
+      .print-report h2 { font-size: 18px; }
+      .print-report .report-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .no-print { display: none !important; }
+      @page {
+        size: 148mm 210mm;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyp-ZB3VJdG-7RKQshJOKs5rVti4OJzbeFQJIC4IWWn_83pYkSvCnTxH1ZVtUWNMgKdeA/exec";
+    const LOGIN_USER = "bb";
+    const LOGIN_PASS = "1234";
+  </script>
+
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <h1>เข้าสู่ระบบไทเฮายางพารา</h1>
+      <p>สำหรับบันทึกบิลรับซื้อยางไทเฮายางพาราและดู Dashboard</p>
+      <form id="loginForm">
+        <label class="full">ชื่อผู้ใช้
+          <input id="loginUser" autocomplete="username" required>
+        </label>
+        <label class="full">รหัสผ่าน
+          <input id="loginPass" type="password" autocomplete="current-password" required>
+        </label>
+        <div class="error full" id="loginError"></div>
+        <button class="btn full" type="submit">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app" id="app">
+    <aside>
+      <div class="brand">
+        <strong>ไทเฮายางพารา</strong>
+        <span>ระบบรับซื้อยางพารา</span>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+        <button class="nav-btn" data-section="sale">บันทึกขาย/พิมพ์บิล</button>
+        <button class="nav-btn" data-section="members">สมาชิก</button>
+        <button class="nav-btn" data-section="history">ประวัติขาย</button>
+        <button class="nav-btn" data-section="expenses">รายจ่าย</button>
+        <button class="nav-btn" data-section="summary">สรุปยอด</button>
+        <button class="nav-btn" data-section="settings">ตั้งค่าร้าน</button>
+        <button class="nav-btn" id="logoutBtn">ออกจากระบบ</button>
+      </nav>
+    </aside>
+
+    <main>
+      <section id="dashboard" class="section active">
+        <div class="topbar">
+          <div>
+            <h2>Dashboard</h2>
+            <p>สรุปยอดรับซื้อ น้ำหนัก และรายจ่ายจากข้อมูลใน Google Sheet</p>
+          </div>
+          <div class="status" id="connectionStatus">รอเชื่อมต่อ</div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <div class="toolbar">
+            <select id="dashMode">
+              <option value="day">รายวัน</option>
+              <option value="month">รายเดือน</option>
+              <option value="year">รายปี</option>
+            </select>
+            <input id="dashDate" type="date">
+            <input id="dashMonth" type="month" style="display:none">
+            <input id="dashYear" type="number" min="2000" max="2100" style="display:none">
+            <button class="btn secondary" id="refreshBtn" type="button">โหลดข้อมูลใหม่</button>
+          </div>
+        </div>
+
+        <div class="metrics" id="dashboardMetrics"></div>
+
+        <div class="two">
+          <div class="panel">
+            <h3>น้ำหนักยางที่ซื้อรายเดือน (12 เดือนล่าสุด)</h3>
+            <div class="chart" id="monthlyWeightChart"></div>
+          </div>
+          <div class="panel">
+            <h3>รายจ่ายรายเดือน (12 เดือนล่าสุด)</h3>
+            <div class="chart" id="monthlyExpenseChart"></div>
+          </div>
+        </div>
+
+        <div class="two" style="margin-top:16px">
+          <div class="panel">
+            <h3>น้ำหนักยางที่ซื้อรายปี (5 ปีล่าสุด)</h3>
+            <div class="chart" id="yearlyWeightChart"></div>
+          </div>
+          <div class="panel">
+            <h3>รายจ่ายรายปี (5 ปีล่าสุด)</h3>
+            <div class="chart" id="yearlyExpenseChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sale" class="section">
+        <div class="topbar">
+          <div>
+            <h2>บันทึกขายและพิมพ์บิล</h2>
+            <p>กรอกน้ำหนัก ราคาซื้อต่อกิโล แล้วระบบจะคำนวณยอดเงินให้ทันที</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="panel">
+            <h3>ข้อมูลบิล</h3>
+            <form id="saleForm">
+              <label>ประเภทลูกค้า
+                <select id="saleCustomerType">
+                  <option value="member">สมาชิก</option>
+                  <option value="general">ลูกค้าทั่วไป</option>
+                </select>
+              </label>
+              <label id="memberCustomerFields">สมาชิก/ลูกค้า
+                <input id="saleMemberSearch" list="saleMemberList" required placeholder="พิมพ์รหัสหรือชื่อลูกค้า">
+                <input id="saleMember" type="hidden">
+                <datalist id="saleMemberList"></datalist>
+              </label>
+              <label id="generalCustomerFields" class="is-hidden">ชื่อลูกค้าทั่วไป
+                <input id="generalCustomerName">
+                <input id="generalCustomerId" type="hidden">
+              </label>
+              <label>วันที่รับซื้อ
+                <input id="saleDate" type="date" required>
+              </label>
+              <label>เลขที่บิล
+                <input id="saleBillNo" readonly placeholder="ระบบสร้างเลขบิลอัตโนมัติ">
+              </label>
+              <div class="weight-lines full">
+                <div class="weight-lines-head">
+                  <strong>น้ำหนักที่ชั่ง</strong>
+                  <button class="btn secondary" id="addWeightLineBtn" type="button">เพิ่มรอบชั่ง</button>
+                </div>
+                <div class="weight-lines-list" id="weightLines"></div>
+              </div>
+              <label>ราคาซื้อ/กก.
+                <input id="salePrice" type="number" min="0" step="0.01" required>
+              </label>
+              <label>หมายเหตุ
+                <textarea id="saleNote" placeholder="เช่น หักสิ่งเจือปนแล้ว"></textarea>
+              </label>
+              <div class="metrics full" style="margin:0">
+                <div class="metric"><span>ยอดเงินในบิลนี้</span><strong id="liveTotal">0บาท</strong></div>
+              </div>
+              <div class="actions full">
+                <button class="btn" id="saveSaleBtn" type="submit">บันทึกบิล</button>
+                <button class="btn warn" id="printBtn" type="button" disabled>พิมพ์บิล</button>
+                <button class="btn secondary" id="newSaleBtn" type="button">สร้างบิลใหม่</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div id="printArea">
+              <div class="receipt">
+                <h3 id="rShopName">ไทเฮายางพารา</h3>
+                <div class="sub" id="rShopInfo">โทร 080-0050669</div>
+                <div class="receipt-line"><span>เลขที่บิล</span><strong id="rBillNo">-</strong></div>
+                <div class="receipt-line"><span>วันที่</span><strong id="rDate">-</strong></div>
+                <div class="receipt-line"><span>ลูกค้า</span><strong id="rMember">-</strong></div>
+                <div class="receipt-line"><span>รหัสสมาชิก</span><strong id="rMemberCode">-</strong></div>
+                <div class="receipt-items-head" id="rWeightItemsHead" style="display:none">รายการชั่งน้ำหนัก</div>
+                <div class="receipt-items" id="rWeightItems"></div>
+                <div class="receipt-line"><span>น้ำหนักบนตาชั่ง</span><strong id="rGrossWeight">0.00 กก.</strong></div>
+                <div class="receipt-line"><span>หักเข่ง/ถัง</span><strong id="rContainerWeight">0.00 กก.</strong></div>
+                <div class="receipt-line"><span>น้ำหนักสุทธิ</span><strong id="rWeight">0.00 กก.</strong></div>
+                <div class="receipt-line"><span>ราคาซื้อ/กก.</span><strong id="rPrice">0.00 บาท</strong></div>
+                <div class="receipt-total"><span>เป็นเงิน</span><span id="rTotal">0 บาท</span></div>
+                <div class="receipt-line"><span>หมายเหตุ</span><strong id="rNote">-</strong></div>
+                <div class="signatures">
+                  <span>ผู้ขาย</span>
+                  <span>ผู้รับซื้อ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="members" class="section">
+        <div class="topbar">
+          <div>
+            <h2>สมาชิก</h2>
+            <p>บันทึกลูกค้าเพื่อดูยอดขายย้อนหลังเป็นรายคน</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="panel">
+            <h3>เพิ่ม/แก้ไขสมาชิก</h3>
+            <form id="memberForm">
+              <input id="memberId" type="hidden">
+              <label>รหัสสมาชิก
+                <input id="memberCode" required readonly placeholder="M001">
+              </label>
+              <label>ชื่อ-สกุล
+                <input id="memberName" required>
+              </label>
+              <label>เบอร์โทร
+                <input id="memberPhone">
+              </label>
+              <label>หมู่บ้าน/พื้นที่
+                <input id="memberVillage">
+              </label>
+              <label class="full">ที่อยู่
+                <textarea id="memberAddress"></textarea>
+              </label>
+              <label class="full">หมายเหตุ
+                <textarea id="memberNote"></textarea>
+              </label>
+              <div class="actions full">
+                <button class="btn" type="submit">บันทึกสมาชิก</button>
+                <button class="btn secondary" id="newMemberBtn" type="button">เพิ่มรายใหม่</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <input id="memberSearch" type="search" placeholder="ค้นหาชื่อ รหัส เบอร์โทร">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>รหัส</th><th>ชื่อ</th><th>โทร</th><th>พื้นที่</th><th class="number">น้ำหนักรวม</th><th></th></tr>
+                </thead>
+                <tbody id="memberTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="history" class="section">
+        <div class="topbar">
+          <div>
+            <h2>ประวัติขาย</h2>
+            <p>ค้นหาบิลย้อนหลังตามสมาชิก และพิมพ์ซ้ำได้</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <select id="historyMember"></select>
+            <input id="historyDateFrom" type="date" title="วันที่เริ่มต้น">
+            <input id="historyDateTo" type="date" title="วันที่สิ้นสุด">
+            <input id="historySearch" type="search" placeholder="ค้นหาเลขบิลหรือหมายเหตุ">
+            <button class="btn warn" id="printHistoryBtn" type="button">พิมพ์ประวัติ</button>
+          </div>
+          <div class="metrics" id="historyMetrics"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th><th>เลขบิล</th><th>ลูกค้า</th><th class="number">น้ำหนัก</th>
+                  <th class="number">ราคา/กก.</th><th class="number">เป็นเงิน</th><th>หมายเหตุ</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="historyTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="expenses" class="section">
+        <div class="topbar">
+          <div>
+            <h2>รายจ่าย</h2>
+            <p>บันทึกค่าแรง ค่าขนส่ง ค่าน้ำมัน และรายจ่ายอื่น ๆ</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="panel">
+            <h3>เพิ่มรายจ่าย</h3>
+            <form id="expenseForm">
+              <label>วันที่
+                <input id="expenseDate" type="date" required>
+              </label>
+              <label>ประเภท
+                <select id="expenseType">
+                  <option>ค่าแรง</option>
+                  <option>ค่าขนส่ง</option>
+                  <option>ค่าน้ำมัน</option>
+                  <option>ค่าอุปกรณ์</option>
+                  <option>อื่น ๆ</option>
+                </select>
+              </label>
+              <label class="full">รายละเอียด
+                <input id="expenseDetail">
+              </label>
+              <label>จำนวนเงิน
+                <input id="expenseAmount" type="number" min="0" step="0.01" required>
+              </label>
+              <label>หมายเหตุ
+                <input id="expenseNote">
+              </label>
+              <div class="actions full">
+                <button class="btn" type="submit">บันทึกรายจ่าย</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>วันที่</th><th>ประเภท</th><th>รายละเอียด</th><th class="number">จำนวนเงิน</th><th></th></tr>
+                </thead>
+                <tbody id="expenseTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="summary" class="section">
+        <div class="topbar">
+          <div>
+            <h2>สรุปยอด</h2>
+            <p>สรุปยอดซื้อ ยอดจ่าย และยอดสุทธิ ตามวัน เดือน ปี หรือช่วงวันที่</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <select id="summaryMode">
+              <option value="day">รายวัน</option>
+              <option value="month">รายเดือน</option>
+              <option value="year">รายปี</option>
+              <option value="range">เลือกช่วงวันที่</option>
+            </select>
+            <input id="summaryDate" type="date">
+            <input id="summaryMonth" type="month" style="display:none">
+            <input id="summaryYear" type="number" min="2000" max="2100" style="display:none">
+            <input id="summaryDateFrom" type="date" style="display:none" title="วันที่เริ่มต้น">
+            <input id="summaryDateTo" type="date" style="display:none" title="วันที่สิ้นสุด">
+            <button class="btn warn" id="printSummaryBtn" type="button">พิมพ์สรุปยอด</button>
+          </div>
+          <div class="metrics" id="summaryMetrics"></div>
+          <div class="two">
+            <div>
+              <h3>ยอดซื้อ</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>วันที่</th><th>เลขบิล</th><th>ลูกค้า</th><th class="number">น้ำหนัก</th><th class="number">เป็นเงิน</th></tr>
+                  </thead>
+                  <tbody id="summarySalesTable"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3>ยอดจ่าย</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>วันที่</th><th>ประเภท</th><th>รายละเอียด</th><th class="number">จำนวนเงิน</th></tr>
+                  </thead>
+                  <tbody id="summaryExpensesTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings" class="section">
+        <div class="topbar">
+          <div>
+            <h2>ตั้งค่าร้าน</h2>
+            <p>ข้อมูลนี้จะแสดงบนหัวบิล</p>
+          </div>
+        </div>
+        <div class="panel" style="max-width:760px">
+          <form id="settingsForm">
+            <label class="full">ชื่อร้าน
+              <input id="shopName" required>
+            </label>
+            <label class="full">ที่อยู่/เบอร์โทรบนบิล
+              <textarea id="shopInfo"></textarea>
+            </label>
+            <div class="actions full">
+              <button class="btn" type="submit">บันทึกตั้งค่า</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="print-report" id="historyPrintArea"></div>
+  <div class="print-report" id="summaryPrintArea"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const today = new Date().toISOString().slice(0, 10);
+    let db = { settings: {}, members: [], generalCustomers: [], sales: [], expenses: [] };
+    let login = null;
+    let activeReceipt = null;
+    let editingSaleId = "";
+    let saleSaving = false;
+
+    $("dashDate").value = today;
+    $("dashMonth").value = today.slice(0, 7);
+    $("dashYear").value = today.slice(0, 4);
+    $("saleDate").value = today;
+    $("expenseDate").value = today;
+    $("summaryDate").value = today;
+    $("summaryMonth").value = today.slice(0, 7);
+    $("summaryYear").value = today.slice(0, 4);
+    $("summaryDateFrom").value = today;
+    $("summaryDateTo").value = today;
+
+    function money(value) {
+      return Number(value || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " บาท";
+    }
+
+    function moneyInt(value) {
+      return Math.round(Number(value || 0)).toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " บาท";
+    }
+
+    function kg(value) {
+      return Number(value || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " กก.";
+    }
+
+    function parseDecimal(value) {
+      const thaiDigits = "๐๑๒๓๔๕๖๗๘๙";
+      const normalized = String(value ?? "")
+        .trim()
+        .replace(/[๐-๙]/g, digit => thaiDigits.indexOf(digit))
+        .replace(/,/g, ".");
+      const number = Number(normalized);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function thaiDate(value) {
+      if (!value) return "-";
+      return new Date(String(value).slice(0, 10) + "T00:00:00").toLocaleDateString("th-TH", {
+        day: "numeric", month: "short", year: "numeric"
+      });
+    }
+
+    function parseWeightItems(value) {
+      if (Array.isArray(value)) return value;
+      if (typeof value === "string" && value.trim()) {
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+      return [];
+    }
+
+    function saleWeightItems(sale) {
+      const items = parseWeightItems(sale.weightItems)
+        .map(item => ({
+          grossWeight: Number(item.grossWeight || item.weight || 0),
+          containerWeight: Number(item.containerWeight || 0)
+        }))
+        .filter(item => item.grossWeight > 0 || item.containerWeight > 0);
+      if (items.length) return items;
+      const grossWeight = Number(sale.grossWeight ?? sale.weight ?? 0);
+      const containerWeight = Number(sale.containerWeight || 0);
+      return grossWeight > 0 || containerWeight > 0 ? [{ grossWeight, containerWeight }] : [];
+    }
+
+    function weightTotals(items) {
+      return items.reduce((totals, item) => {
+        const grossWeight = Number(item.grossWeight || 0);
+        const containerWeight = Number(item.containerWeight || 0);
+        totals.grossWeight += grossWeight;
+        totals.containerWeight += containerWeight;
+        totals.netWeight += grossWeight - containerWeight;
+        return totals;
+      }, { grossWeight: 0, containerWeight: 0, netWeight: 0 });
+    }
+
+    function saleNetWeight(sale) {
+      const items = saleWeightItems(sale);
+      if (items.length) return Math.max(0, weightTotals(items).netWeight);
+      if (sale.netWeight !== undefined) return Number(sale.netWeight || 0);
+      if (sale.weight !== undefined && sale.grossWeight !== undefined) return Number(sale.weight || 0);
+      const grossWeight = Number(sale.grossWeight ?? sale.weight ?? 0);
+      const containerWeight = Number(sale.containerWeight || 0);
+      return Math.max(0, grossWeight - containerWeight);
+    }
+
+    function saleTotal(sale) {
+      return saleNetWeight(sale) * Number(sale.price || 0);
+    }
+
+    function weightLineTemplate(item = {}, index = 0, canRemove = true) {
+      return `
+        <div class="weight-row" data-weight-row>
+          <label>น้ำหนักบนตาชั่ง รอบ ${index + 1} (กก.)
+            <input class="weight-gross" type="text" inputmode="decimal" value="${item.grossWeight || ""}">
+          </label>
+          <label>หักน้ำหนักเข่ง/ถัง (กก.)
+            <input class="weight-container" type="text" inputmode="decimal" value="${item.containerWeight || ""}">
+          </label>
+          <button class="btn danger remove-weight-line" type="button" ${canRemove ? "" : "disabled"}>ลบ</button>
+        </div>
+      `;
+    }
+
+    function renderWeightLines(items = [{ grossWeight: "", containerWeight: "" }]) {
+      const rows = items.length ? items : [{ grossWeight: "", containerWeight: "" }];
+      $("weightLines").innerHTML = rows
+        .map((item, index) => weightLineTemplate(item, index, rows.length > 1))
+        .join("");
+      document.querySelectorAll("[data-weight-row] input").forEach(input => {
+        input.addEventListener("input", markReceiptChanged);
+        input.addEventListener("change", markReceiptChanged);
+      });
+      document.querySelectorAll(".remove-weight-line").forEach(button => {
+        button.addEventListener("click", () => {
+          button.closest("[data-weight-row]").remove();
+          refreshWeightLineLabels();
+          markReceiptChanged();
+        });
+      });
+    }
+
+    function refreshWeightLineLabels() {
+      const rows = Array.from(document.querySelectorAll("[data-weight-row]"));
+      rows.forEach((row, index) => {
+        row.querySelector("label").firstChild.textContent = `น้ำหนักบนตาชั่ง รอบ ${index + 1} (กก.)`;
+        row.querySelector(".remove-weight-line").disabled = rows.length <= 1;
+      });
+    }
+
+    function getWeightLines(includeBlank = false) {
+      return Array.from(document.querySelectorAll("[data-weight-row]"))
+        .map(row => ({
+          grossWeight: parseDecimal(row.querySelector(".weight-gross").value),
+          containerWeight: parseDecimal(row.querySelector(".weight-container").value)
+        }))
+        .filter(item => includeBlank || item.grossWeight > 0 || item.containerWeight > 0);
+    }
+
+    function markReceiptChanged() {
+      activeReceipt = null;
+      renderReceipt(null);
+    }
+
+    function nextBillNoForDate(dateText) {
+      const datePart = String(dateText || today).replace(/-/g, "");
+      const prefix = "B" + datePart + "-";
+      const highest = db.sales.reduce((max, sale) => {
+        const billNo = String(sale.billNo || "");
+        if (!billNo.startsWith(prefix)) return max;
+        const number = Number(billNo.slice(prefix.length));
+        return Number.isFinite(number) ? Math.max(max, number) : max;
+      }, 0);
+      return prefix + String(highest + 1).padStart(3, "0");
+    }
+
+    function updateSaleBillNo() {
+      $("saleBillNo").value = nextBillNoForDate($("saleDate").value || today);
+    }
+
+    function memberById(id) {
+      return db.members.find(member => member.id === id);
+    }
+
+    function nextMemberCode() {
+      const highest = db.members.reduce((max, member) => {
+        const match = String(member.code || "").match(/^M(\d+)$/i);
+        return match ? Math.max(max, Number(match[1])) : max;
+      }, 0);
+      return `M${String(highest + 1).padStart(3, "0")}`;
+    }
+
+    function prepareNewMemberForm() {
+      $("memberForm").reset();
+      $("memberId").value = "";
+      $("memberCode").value = nextMemberCode();
+    }
+
+    function memberOptionText(member) {
+      return `${member.code} - ${member.name}`;
+    }
+
+    function isGeneralCustomerSale(sale) {
+      return String(sale.customerType || "").toLowerCase() === "general" || (!sale.memberId && !sale.memberCode);
+    }
+
+    function saleCustomerName(sale) {
+      return sale.memberName || sale.customerName || "-";
+    }
+
+    function updateSaleCustomerType() {
+      const isGeneral = $("saleCustomerType").value === "general";
+      $("memberCustomerFields").classList.toggle("is-hidden", isGeneral);
+      $("generalCustomerFields").classList.toggle("is-hidden", !isGeneral);
+      $("saleMemberSearch").required = !isGeneral;
+      $("generalCustomerName").required = isGeneral;
+      if (isGeneral) {
+        $("saleMember").value = "";
+      }
+      renderReceipt(null);
+    }
+
+    function syncSaleMemberFromSearch() {
+      const query = $("saleMemberSearch").value.trim().toLowerCase();
+      const member = db.members.find(item => {
+        const code = String(item.code || "").toLowerCase();
+        const name = String(item.name || "").toLowerCase();
+        const option = memberOptionText(item).toLowerCase();
+        return query === code || query === name || query === option;
+      });
+      $("saleMember").value = member ? member.id : "";
+      return member;
+    }
+
+    async function api(action, payload = {}) {
+      if (GAS_WEB_APP_URL === "PUT_GAS_WEB_APP_URL_HERE") {
+        throw new Error("กรุณาใส่ URL จาก Google Apps Script ในตัวแปร GAS_WEB_APP_URL ก่อนใช้งาน");
+      }
+
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action,
+          username: login.username,
+          password: login.password,
+          ...payload
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "ทำรายการไม่สำเร็จ");
+      return json;
+    }
+
+    async function loadAll() {
+      $("connectionStatus").textContent = "กำลังโหลดข้อมูล";
+      const result = await api("getAll");
+      db = result.data || result;
+      $("connectionStatus").textContent = "เชื่อมต่อ Google Sheet แล้ว";
+      renderAll();
+    }
+
+    function useReturnedData(result) {
+      if (result.data) db = result.data;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSettings();
+      renderMemberOptions();
+      renderDashboard();
+      renderMembers();
+      renderHistory();
+      renderExpenses();
+      renderSummary();
+      renderReceipt(activeReceipt);
+      if (!$("memberId").value && !$("memberCode").value) $("memberCode").value = nextMemberCode();
+      if (!activeReceipt && !editingSaleId) updateSaleBillNo();
+    }
+
+    function renderSettings() {
+      $("shopName").value = db.settings.shopName || "ไทเฮายางพารา";
+      $("shopInfo").value = db.settings.shopInfo || "โทร 080-0050669";
+      $("rShopName").textContent = $("shopName").value;
+      $("rShopInfo").textContent = $("shopInfo").value;
+    }
+
+    function renderMemberOptions() {
+      const options = db.members
+        .map(member => `<option value="${member.id}">${member.code} - ${member.name}</option>`)
+        .join("");
+      $("saleMemberList").innerHTML = db.members
+        .flatMap(member => [
+          `<option value="${memberOptionText(member)}"></option>`,
+          `<option value="${member.code}"></option>`,
+          `<option value="${member.name}"></option>`
+        ])
+        .join("");
+      $("historyMember").innerHTML = `<option value="all">สมาชิกทั้งหมด</option>${options}`;
+    }
+
+    function inDashRange(dateValue) {
+      const date = String(dateValue || "").slice(0, 10);
+      const mode = $("dashMode").value;
+      if (mode === "day") return date === $("dashDate").value;
+      if (mode === "month") return date.startsWith($("dashMonth").value);
+      return date.startsWith(String($("dashYear").value));
+    }
+
+    function renderDashboard() {
+      const sales = db.sales.filter(sale => inDashRange(sale.date));
+      const expenses = db.expenses.filter(expense => inDashRange(expense.date));
+      const totalWeight = sales.reduce((sum, sale) => sum + Number(sale.weight || 0), 0);
+      const totalPaid = sales.reduce((sum, sale) => sum + Number(sale.total || saleTotal(sale)), 0);
+      const totalExpense = expenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+
+      $("dashboardMetrics").innerHTML = [
+        ["จำนวนบิล", `${sales.length.toLocaleString("th-TH")} ใบ`],
+        ["น้ำหนักรับซื้อ", kg(totalWeight)],
+        ["เงินซื้อยาง", money(totalPaid)],
+        ["รายจ่ายรวม", money(totalExpense)]
+      ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
+
+      renderMonthlyCharts();
+      renderYearlyCharts();
+    }
+
+    function lastMonths(count) {
+      const months = [];
+      const base = new Date();
+      base.setDate(1);
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date(base.getFullYear(), base.getMonth() - i, 1);
+        months.push({
+          key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+          label: d.toLocaleDateString("th-TH", { month: "short", year: "2-digit" })
+        });
+      }
+      return months;
+    }
+
+    function monthlyAggregates() {
+      const months = lastMonths(12);
+      const weightByMonth = Object.fromEntries(months.map(m => [m.key, 0]));
+      const expenseByMonth = Object.fromEntries(months.map(m => [m.key, 0]));
+      db.sales.forEach(sale => {
+        const key = String(sale.date || "").slice(0, 7);
+        if (key in weightByMonth) weightByMonth[key] += Number(sale.weight ?? saleNetWeight(sale) ?? 0);
+      });
+      db.expenses.forEach(expense => {
+        const key = String(expense.date || "").slice(0, 7);
+        if (key in expenseByMonth) expenseByMonth[key] += Number(expense.amount || 0);
+      });
+      return months.map(m => ({ ...m, weight: weightByMonth[m.key], expense: expenseByMonth[m.key] }));
+    }
+
+    function renderBarChart(containerId, items, valueKey, formatValue, color, emptyText = "ยังไม่มีข้อมูล") {
+      const el = $(containerId);
+      const max = Math.max(...items.map(item => item[valueKey]), 0);
+      if (max <= 0) {
+        el.innerHTML = `<div class="chart-empty">${emptyText}</div>`;
+        return;
+      }
+      el.innerHTML = items.map(item => {
+        const value = item[valueKey];
+        const heightPct = value > 0 ? Math.max(3, Math.round((value / max) * 100)) : 0;
+        return `
+          <div class="chart-col" title="${item.label}: ${formatValue(value)}">
+            <span class="chart-value">${value > 0 ? formatValue(value) : ""}</span>
+            <div class="chart-bar" style="height:${heightPct}%;background:${color}"></div>
+            <span class="chart-label">${item.label}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMonthlyCharts() {
+      const months = monthlyAggregates();
+      renderBarChart("monthlyWeightChart", months, "weight", value => Math.round(value).toLocaleString("th-TH") + " กก.", "var(--green-700)", "ยังไม่มีข้อมูลในช่วง 12 เดือนล่าสุด");
+      renderBarChart("monthlyExpenseChart", months, "expense", value => Math.round(value).toLocaleString("th-TH") + " บาท", "var(--gold)", "ยังไม่มีข้อมูลในช่วง 12 เดือนล่าสุด");
+    }
+
+    function lastYears(count) {
+      const currentYear = new Date().getFullYear();
+      const years = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const y = currentYear - i;
+        years.push({ key: String(y), label: `ปี ${y + 543}` });
+      }
+      return years;
+    }
+
+    function yearlyAggregates(count = 5) {
+      const years = lastYears(count);
+      const weightByYear = Object.fromEntries(years.map(y => [y.key, 0]));
+      const expenseByYear = Object.fromEntries(years.map(y => [y.key, 0]));
+      db.sales.forEach(sale => {
+        const key = String(sale.date || "").slice(0, 4);
+        if (key in weightByYear) weightByYear[key] += Number(sale.weight ?? saleNetWeight(sale) ?? 0);
+      });
+      db.expenses.forEach(expense => {
+        const key = String(expense.date || "").slice(0, 4);
+        if (key in expenseByYear) expenseByYear[key] += Number(expense.amount || 0);
+      });
+      return years.map(y => ({ ...y, weight: weightByYear[y.key], expense: expenseByYear[y.key] }));
+    }
+
+    function renderYearlyCharts() {
+      const years = yearlyAggregates(5);
+      renderBarChart("yearlyWeightChart", years, "weight", value => Math.round(value).toLocaleString("th-TH") + " กก.", "var(--green-700)", "ยังไม่มีข้อมูลในช่วง 5 ปีล่าสุด");
+      renderBarChart("yearlyExpenseChart", years, "expense", value => Math.round(value).toLocaleString("th-TH") + " บาท", "var(--gold)", "ยังไม่มีข้อมูลในช่วง 5 ปีล่าสุด");
+    }
+
+    function renderMembers() {
+      const query = $("memberSearch").value.trim().toLowerCase();
+      const rows = db.members
+        .filter(member => [member.code, member.name, member.phone, member.village].join(" ").toLowerCase().includes(query))
+        .map(member => {
+          const sales = db.sales.filter(sale => sale.memberId === member.id);
+          const totalWeight = sales.reduce((sum, sale) => sum + Number(sale.weight || 0), 0);
+          return `<tr>
+            <td>${member.code}</td>
+            <td><strong>${member.name}</strong></td>
+            <td>${member.phone || "-"}</td>
+            <td>${member.village || "-"}</td>
+            <td class="number">${kg(totalWeight)}</td>
+            <td>
+              <button class="btn secondary" onclick="editMember('${member.id}')">แก้ไข</button>
+              <button class="btn danger" onclick="deleteMember('${member.id}')">ลบ</button>
+            </td>
+          </tr>`;
+        }).join("");
+      $("memberTable").innerHTML = rows || `<tr><td colspan="6" class="empty">ยังไม่มีสมาชิก</td></tr>`;
+    }
+
+    function renderHistory() {
+      const memberId = $("historyMember").value || "all";
+      const dateFrom = $("historyDateFrom").value;
+      const dateTo = $("historyDateTo").value;
+      const query = $("historySearch").value.trim().toLowerCase();
+      const filteredSales = db.sales
+        .filter(sale => memberId === "all" || sale.memberId === memberId)
+        .filter(sale => {
+          const date = String(sale.date || "").slice(0, 10);
+          if (dateFrom && date < dateFrom) return false;
+          if (dateTo && date > dateTo) return false;
+          return true;
+        })
+        .filter(sale => [sale.billNo, saleCustomerName(sale), sale.note].join(" ").toLowerCase().includes(query));
+      const totalWeight = filteredSales.reduce((sum, sale) => sum + Number(sale.weight || 0), 0);
+      const totalPaid = filteredSales.reduce((sum, sale) => sum + Number(sale.total || saleTotal(sale)), 0);
+      const selectedMember = memberId === "all" ? "สมาชิกทั้งหมด" : (memberById(memberId)?.name || "-");
+      $("historyMetrics").innerHTML = [
+        ["สมาชิก", selectedMember],
+        ["จำนวนบิล", `${filteredSales.length.toLocaleString("th-TH")} ใบ`],
+        ["น้ำหนักรวม", kg(totalWeight)],
+        ["ยอดเงินรวม", money(totalPaid)]
+      ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
+      const rows = filteredSales
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+        .map(sale => `<tr>
+          <td>${thaiDate(sale.date)}</td>
+          <td>${sale.billNo}</td>
+          <td>${saleCustomerName(sale)}${isGeneralCustomerSale(sale) ? " (ทั่วไป)" : ""}</td>
+          <td class="number">${kg(sale.weight)}</td>
+          <td class="number">${money(sale.price)}</td>
+          <td class="number"><strong>${money(sale.total || saleTotal(sale))}</strong></td>
+          <td class="wrap">${sale.note || "-"}</td>
+          <td>
+            <button class="btn secondary" onclick="editSale('${sale.id}')">แก้ไข</button>
+            <button class="btn warn" onclick="selectReceipt('${sale.id}', true)">พิมพ์</button>
+            <button class="btn danger" onclick="deleteSale('${sale.id}')">ลบ</button>
+          </td>
+        </tr>`).join("");
+      $("historyTable").innerHTML = rows || `<tr><td colspan="8" class="empty">ยังไม่มีประวัติขาย</td></tr>`;
+    }
+
+    function summaryRangeLabel() {
+      const mode = $("summaryMode").value;
+      if (mode === "day") return thaiDate($("summaryDate").value);
+      if (mode === "month") return $("summaryMonth").value || "-";
+      if (mode === "year") return $("summaryYear").value || "-";
+      return `${thaiDate($("summaryDateFrom").value)} - ${thaiDate($("summaryDateTo").value)}`;
+    }
+
+    function inSummaryRange(dateValue) {
+      const date = String(dateValue || "").slice(0, 10);
+      const mode = $("summaryMode").value;
+      if (mode === "day") return date === $("summaryDate").value;
+      if (mode === "month") return date.startsWith($("summaryMonth").value);
+      if (mode === "year") return date.startsWith(String($("summaryYear").value));
+      const from = $("summaryDateFrom").value;
+      const to = $("summaryDateTo").value;
+      if (from && date < from) return false;
+      if (to && date > to) return false;
+      return true;
+    }
+
+    function summaryData() {
+      const sales = db.sales.filter(sale => inSummaryRange(sale.date));
+      const expenses = db.expenses.filter(expense => inSummaryRange(expense.date));
+      const totalWeight = sales.reduce((sum, sale) => sum + Number(sale.weight || 0), 0);
+      const totalPaid = sales.reduce((sum, sale) => sum + Number(sale.total || saleTotal(sale)), 0);
+      const totalExpense = expenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+      return { sales, expenses, totalWeight, totalPaid, totalExpense };
+    }
+
+    function renderSummary() {
+      const { sales, expenses, totalWeight, totalPaid, totalExpense } = summaryData();
+      $("summaryMetrics").innerHTML = [
+        ["ช่วงเวลา", summaryRangeLabel()],
+        ["ยอดซื้อทั้งหมด", money(totalPaid)],
+        ["ยอดจ่ายทั้งหมด", money(totalExpense)],
+        ["คงเหลือ", money(totalPaid - totalExpense)]
+      ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
+      $("summarySalesTable").innerHTML = sales
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        .map(sale => `<tr><td>${thaiDate(sale.date)}</td><td>${sale.billNo}</td><td>${saleCustomerName(sale)}${isGeneralCustomerSale(sale) ? " (ทั่วไป)" : ""}</td><td class="number">${kg(sale.weight)}</td><td class="number">${money(sale.total || saleTotal(sale))}</td></tr>`)
+        .join("") || `<tr><td colspan="5" class="empty">ไม่มีรายการซื้อในช่วงนี้</td></tr>`;
+      $("summaryExpensesTable").innerHTML = expenses
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        .map(expense => `<tr><td>${thaiDate(expense.date)}</td><td>${expense.type}</td><td class="wrap">${expense.detail || "-"}</td><td class="number">${money(expense.amount)}</td></tr>`)
+        .join("") || `<tr><td colspan="4" class="empty">ไม่มีรายจ่ายในช่วงนี้</td></tr>`;
+    }
+
+    function updateSummaryControls() {
+      const mode = $("summaryMode").value;
+      $("summaryDate").style.display = mode === "day" ? "" : "none";
+      $("summaryMonth").style.display = mode === "month" ? "" : "none";
+      $("summaryYear").style.display = mode === "year" ? "" : "none";
+      $("summaryDateFrom").style.display = mode === "range" ? "" : "none";
+      $("summaryDateTo").style.display = mode === "range" ? "" : "none";
+      renderSummary();
+    }
+
+    function currentHistorySales() {
+      const memberId = $("historyMember").value || "all";
+      const dateFrom = $("historyDateFrom").value;
+      const dateTo = $("historyDateTo").value;
+      const query = $("historySearch").value.trim().toLowerCase();
+      return db.sales
+        .filter(sale => memberId === "all" || sale.memberId === memberId)
+        .filter(sale => {
+          const date = String(sale.date || "").slice(0, 10);
+          if (dateFrom && date < dateFrom) return false;
+          if (dateTo && date > dateTo) return false;
+          return true;
+        })
+        .filter(sale => [sale.billNo, saleCustomerName(sale), sale.note].join(" ").toLowerCase().includes(query));
+    }
+
+    function printWithClass(className) {
+      document.body.classList.add(className);
+      setTimeout(() => window.print(), 50);
+      setTimeout(() => document.body.classList.remove(className), 1500);
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("printing-history", "printing-summary");
+    });
+
+    function buildHistoryPrint() {
+      const memberId = $("historyMember").value || "all";
+      const member = memberId === "all" ? null : memberById(memberId);
+      const sales = currentHistorySales().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const totalWeight = sales.reduce((sum, sale) => sum + Number(sale.weight || 0), 0);
+      const totalPaid = sales.reduce((sum, sale) => sum + Number(sale.total || saleTotal(sale)), 0);
+      const dateFrom = $("historyDateFrom").value ? thaiDate($("historyDateFrom").value) : "ทั้งหมด";
+      const dateTo = $("historyDateTo").value ? thaiDate($("historyDateTo").value) : "ทั้งหมด";
+      $("historyPrintArea").innerHTML = `
+        <div class="report-head">
+          <h1>${$("shopName").value || "ไทเฮายางพารา"}</h1>
+          <p>${$("shopInfo").value || "โทร 080-0050669"}</p>
+          <h2>ประวัติการขายของสมาชิก</h2>
+        </div>
+        <div class="report-meta">
+          <div><strong>สมาชิก:</strong> ${member ? `${member.code} - ${member.name}` : "สมาชิกทั้งหมด"}</div>
+          <div><strong>ช่วงวันที่:</strong> ${dateFrom} ถึง ${dateTo}</div>
+        </div>
+        <div class="report-metrics">
+          <div class="report-metric"><strong>จำนวนบิล</strong><br>${sales.length.toLocaleString("th-TH")} ใบ</div>
+          <div class="report-metric"><strong>น้ำหนักรวม</strong><br>${kg(totalWeight)}</div>
+          <div class="report-metric"><strong>ยอดเงินรวม</strong><br>${money(totalPaid)}</div>
+          <div class="report-metric"><strong>พิมพ์วันที่</strong><br>${thaiDate(today)}</div>
+        </div>
+        <table>
+          <thead><tr><th>วันที่</th><th>เลขบิล</th><th>ลูกค้า</th><th class="number">น้ำหนัก</th><th class="number">ราคา/กก.</th><th class="number">เป็นเงิน</th><th>หมายเหตุ</th></tr></thead>
+          <tbody>${sales.map(sale => `<tr><td>${thaiDate(sale.date)}</td><td>${sale.billNo}</td><td>${saleCustomerName(sale)}${isGeneralCustomerSale(sale) ? " (ทั่วไป)" : ""}</td><td class="number">${kg(sale.weight)}</td><td class="number">${money(sale.price)}</td><td class="number">${money(sale.total || saleTotal(sale))}</td><td>${sale.note || "-"}</td></tr>`).join("") || `<tr><td colspan="7">ไม่มีรายการในช่วงนี้</td></tr>`}</tbody>
+        </table>
+      `;
+    }
+
+    function buildSummaryPrint() {
+      const { sales, expenses, totalWeight, totalPaid, totalExpense } = summaryData();
+      $("summaryPrintArea").innerHTML = `
+        <div class="report-head">
+          <h1>${$("shopName").value || "ไทเฮายางพารา"}</h1>
+          <p>${$("shopInfo").value || "โทร 080-0050669"}</p>
+          <h2>สรุปยอดซื้อและยอดจ่าย</h2>
+        </div>
+        <div class="report-meta">
+          <div><strong>ช่วงเวลา:</strong> ${summaryRangeLabel()}</div>
+          <div><strong>พิมพ์วันที่:</strong> ${thaiDate(today)}</div>
+        </div>
+        <div class="report-metrics">
+          <div class="report-metric"><strong>จำนวนบิล</strong><br>${sales.length.toLocaleString("th-TH")} ใบ</div>
+          <div class="report-metric"><strong>น้ำหนักรวม</strong><br>${kg(totalWeight)}</div>
+          <div class="report-metric"><strong>ยอดซื้อทั้งหมด</strong><br>${money(totalPaid)}</div>
+          <div class="report-metric"><strong>ยอดจ่ายทั้งหมด</strong><br>${money(totalExpense)}</div>
+        </div>
+        <h3>ยอดซื้อ</h3>
+        <table>
+          <thead><tr><th>วันที่</th><th>เลขบิล</th><th>ลูกค้า</th><th class="number">น้ำหนัก</th><th class="number">เป็นเงิน</th></tr></thead>
+          <tbody>${sales.map(sale => `<tr><td>${thaiDate(sale.date)}</td><td>${sale.billNo}</td><td>${saleCustomerName(sale)}${isGeneralCustomerSale(sale) ? " (ทั่วไป)" : ""}</td><td class="number">${kg(sale.weight)}</td><td class="number">${money(sale.total || saleTotal(sale))}</td></tr>`).join("") || `<tr><td colspan="5">ไม่มีรายการซื้อในช่วงนี้</td></tr>`}</tbody>
+        </table>
+        <h3>ยอดจ่าย</h3>
+        <table>
+          <thead><tr><th>วันที่</th><th>ประเภท</th><th>รายละเอียด</th><th class="number">จำนวนเงิน</th></tr></thead>
+          <tbody>${expenses.map(expense => `<tr><td>${thaiDate(expense.date)}</td><td>${expense.type}</td><td>${expense.detail || "-"}</td><td class="number">${money(expense.amount)}</td></tr>`).join("") || `<tr><td colspan="4">ไม่มีรายจ่ายในช่วงนี้</td></tr>`}</tbody>
+        </table>
+        <div class="receipt-total"><span>คงเหลือ</span><span>${money(totalPaid - totalExpense)}</span></div>
+      `;
+    }
+
+    function renderExpenses() {
+      const rows = db.expenses.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(expense =>
+        `<tr>
+          <td>${thaiDate(expense.date)}</td>
+          <td>${expense.type}</td>
+          <td class="wrap">${expense.detail || "-"}</td>
+          <td class="number">${money(expense.amount)}</td>
+          <td><button class="btn danger" onclick="deleteExpense('${expense.id}')">ลบ</button></td>
+        </tr>`
+      ).join("");
+      $("expenseTable").innerHTML = rows || `<tr><td colspan="5" class="empty">ยังไม่มีรายจ่าย</td></tr>`;
+    }
+
+    function renderReceipt(sale) {
+      syncSaleMemberFromSearch();
+      const selectedMember = memberById($("saleMember").value);
+      const isGeneral = sale ? isGeneralCustomerSale(sale) : $("saleCustomerType").value === "general";
+      const member = sale
+        ? { code: isGeneral ? "ลูกค้าทั่วไป" : sale.memberCode, name: saleCustomerName(sale) }
+        : (isGeneral ? { code: "ลูกค้าทั่วไป", name: $("generalCustomerName").value.trim() } : selectedMember);
+      const currentWeightItems = sale ? saleWeightItems(sale) : getWeightLines();
+      const currentWeightTotals = weightTotals(currentWeightItems);
+      const preview = sale || {
+        billNo: $("saleBillNo").value || "-",
+        date: $("saleDate").value,
+        grossWeight: currentWeightTotals.grossWeight,
+        containerWeight: currentWeightTotals.containerWeight,
+        netWeight: currentWeightTotals.netWeight,
+        weightItems: currentWeightItems,
+        price: $("salePrice").value,
+        note: $("saleNote").value
+      };
+      $("rBillNo").textContent = preview.billNo || "-";
+      $("rDate").textContent = thaiDate(preview.date);
+      $("rMember").textContent = member?.name || "-";
+      $("rMemberCode").textContent = member?.code || "-";
+      $("rWeightItemsHead").style.display = currentWeightItems.length ? "" : "none";
+      $("rWeightItems").innerHTML = currentWeightItems.length
+        ? currentWeightItems.map((item, index) => `
+            <div class="receipt-item">
+              <span>รอบ ${index + 1}</span>
+              <span>ชั่ง ${kg(item.grossWeight)}</span>
+              <span>${item.containerWeight ? `หักเข่ง ${kg(item.containerWeight)} → สุทธิ ${kg(Math.max(0, item.grossWeight - item.containerWeight))}` : "ไม่หักเข่ง"}</span>
+            </div>
+          `).join("")
+        : "";
+      $("rGrossWeight").textContent = kg(currentWeightTotals.grossWeight || preview.grossWeight || preview.weight);
+      $("rContainerWeight").textContent = kg(currentWeightTotals.containerWeight || preview.containerWeight);
+      $("rWeight").textContent = kg(saleNetWeight(preview));
+      $("rPrice").textContent = money(preview.price);
+      $("rTotal").textContent = moneyInt(preview.total || saleTotal(preview));
+      $("rNote").textContent = preview.note || "-";
+      $("liveTotal").textContent = moneyInt(saleTotal(preview));
+      updateSaleFormMode();
+    }
+
+    function updateSaleFormMode() {
+      const isEditing = Boolean(editingSaleId);
+      const canPrint = Boolean(activeReceipt);
+      $("saveSaleBtn").textContent = isEditing ? "บันทึกการแก้ไข" : "บันทึกบิล";
+      $("printBtn").disabled = !canPrint;
+      $("newSaleBtn").disabled = false;
+    }
+
+    function fillSaleForm(sale) {
+      const member = memberById(sale.memberId);
+      const isGeneral = isGeneralCustomerSale(sale);
+      $("saleCustomerType").value = isGeneral ? "general" : "member";
+      updateSaleCustomerType();
+      $("saleMemberSearch").value = member
+        ? memberOptionText(member)
+        : `${sale.memberCode || ""} - ${sale.memberName || ""}`.trim();
+      $("saleMember").value = sale.memberId || "";
+      $("generalCustomerName").value = isGeneral ? saleCustomerName(sale) : "";
+      $("generalCustomerId").value = sale.generalCustomerId || "";
+      $("saleDate").value = String(sale.date || today).slice(0, 10);
+      $("saleBillNo").value = sale.billNo || "";
+      renderWeightLines(saleWeightItems(sale));
+      $("salePrice").value = sale.price || "";
+      $("saleNote").value = sale.note || "";
+    }
+
+    function switchSection(id) {
+      document.querySelectorAll(".section").forEach(section => section.classList.toggle("active", section.id === id));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.section === id));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetSaleForm() {
+      $("saleForm").reset();
+      $("saleCustomerType").value = "member";
+      $("generalCustomerId").value = "";
+      $("saleDate").value = today;
+      renderWeightLines([{ grossWeight: "", containerWeight: "" }]);
+      updateSaleBillNo();
+      activeReceipt = null;
+      editingSaleId = "";
+      updateSaleCustomerType();
+      renderReceipt(null);
+    }
+
+    window.editMember = function(id) {
+      const member = memberById(id);
+      if (!member) return;
+      $("memberId").value = member.id;
+      $("memberCode").value = member.code || "";
+      $("memberName").value = member.name || "";
+      $("memberPhone").value = member.phone || "";
+      $("memberVillage").value = member.village || "";
+      $("memberAddress").value = member.address || "";
+      $("memberNote").value = member.note || "";
+      switchSection("members");
+    };
+
+    window.deleteMember = async function(id) {
+      if (!confirm("ต้องการลบสมาชิกนี้หรือไม่?")) return;
+      try {
+        useReturnedData(await api("deleteMember", { id }));
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.selectReceipt = function(id, printNow) {
+      const sale = db.sales.find(item => item.id === id);
+      if (!sale) return;
+      fillSaleForm(sale);
+      activeReceipt = sale;
+      editingSaleId = sale.id;
+      renderReceipt(sale);
+      switchSection("sale");
+      if (printNow) setTimeout(() => window.print(), 150);
+    };
+
+    window.editSale = function(id) {
+      const sale = db.sales.find(item => item.id === id);
+      if (!sale) return;
+      fillSaleForm(sale);
+      activeReceipt = sale;
+      editingSaleId = sale.id;
+      renderReceipt(sale);
+      switchSection("sale");
+    };
+
+    window.deleteSale = async function(id) {
+      if (!confirm("ต้องการลบบิลนี้หรือไม่?")) return;
+      try {
+        useReturnedData(await api("deleteSale", { id }));
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.deleteExpense = async function(id) {
+      if (!confirm("ต้องการลบรายจ่ายนี้หรือไม่?")) return;
+      try {
+        useReturnedData(await api("deleteExpense", { id }));
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("loginError").textContent = "";
+      const username = $("loginUser").value.trim();
+      const password = $("loginPass").value;
+      if (username !== LOGIN_USER || password !== LOGIN_PASS) {
+        $("loginError").textContent = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+        return;
+      }
+      login = { username, password };
+      $("loginScreen").style.display = "none";
+      $("app").style.display = "grid";
+      switchSection("dashboard");
+      try {
+        await loadAll();
+      } catch (err) {
+        $("connectionStatus").textContent = "ยังไม่เชื่อมต่อ";
+        alert(err.message);
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      login = null;
+      $("app").style.display = "none";
+      $("loginScreen").style.display = "grid";
+      $("loginPass").value = "";
+    });
+
+    document.querySelectorAll(".nav-btn[data-section]").forEach(btn => {
+      btn.addEventListener("click", () => switchSection(btn.dataset.section));
+    });
+
+    $("refreshBtn").addEventListener("click", async () => {
+      try {
+        await loadAll();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $("dashMode").addEventListener("change", () => {
+      const mode = $("dashMode").value;
+      $("dashDate").style.display = mode === "day" ? "" : "none";
+      $("dashMonth").style.display = mode === "month" ? "" : "none";
+      $("dashYear").style.display = mode === "year" ? "" : "none";
+      renderDashboard();
+    });
+    ["dashDate", "dashMonth", "dashYear"].forEach(id => $(id).addEventListener("input", renderDashboard));
+
+    $("memberForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const isNewMember = !$("memberId").value;
+      const member = {
+        id: $("memberId").value,
+        code: isNewMember ? nextMemberCode() : $("memberCode").value,
+        name: $("memberName").value,
+        phone: $("memberPhone").value,
+        village: $("memberVillage").value,
+        address: $("memberAddress").value,
+        note: $("memberNote").value
+      };
+      const duplicate = db.members.find(item => item.id !== member.id && String(item.code).toLowerCase() === String(member.code).toLowerCase());
+      if (duplicate) {
+        alert("รหัสสมาชิกซ้ำ ระบบจะสร้างรหัสใหม่ให้อัตโนมัติ");
+        $("memberCode").value = nextMemberCode();
+        return;
+      }
+      try {
+        useReturnedData(await api("saveMember", { member }));
+        prepareNewMemberForm();
+        alert("บันทึกสมาชิกแล้ว");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $("newMemberBtn").addEventListener("click", () => {
+      prepareNewMemberForm();
+    });
+    $("memberSearch").addEventListener("input", renderMembers);
+
+    $("saleForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (saleSaving) return;
+      const typedMemberText = $("saleMemberSearch").value.trim();
+      let isGeneralCustomer = $("saleCustomerType").value === "general";
+      let selectedMember = isGeneralCustomer ? null : syncSaleMemberFromSearch();
+      let generalCustomerName = $("generalCustomerName").value.trim();
+
+      // ถ้าเลือกโหมด "สมาชิก" แต่พิมพ์ชื่อ/รหัสที่ไม่ตรงกับสมาชิกที่มีอยู่ ให้บันทึกเป็นลูกค้าทั่วไปแทนโดยอัตโนมัติ
+      // แทนที่จะบล็อกไม่ให้บันทึกบิล เพื่อให้คนที่ไม่ได้เป็นสมาชิกก็บันทึกบิลได้เช่นกัน
+      if (!isGeneralCustomer && !selectedMember && typedMemberText) {
+        isGeneralCustomer = true;
+        generalCustomerName = generalCustomerName || typedMemberText;
+      }
+
+      if (!isGeneralCustomer && !selectedMember) {
+        alert("กรุณาพิมพ์ชื่อสมาชิกหรือชื่อลูกค้า");
+        $("saleMemberSearch").focus();
+        return;
+      }
+      if (isGeneralCustomer && !generalCustomerName) {
+        alert("กรุณากรอกชื่อลูกค้าทั่วไป");
+        $("generalCustomerName").focus();
+        return;
+      }
+      const weightItems = getWeightLines();
+      const totals = weightTotals(weightItems);
+      if (!weightItems.length || totals.grossWeight <= 0) {
+        alert("กรุณาใส่น้ำหนักบนตาชั่งอย่างน้อย 1 รอบ");
+        return;
+      }
+      if (weightItems.some(item => item.containerWeight < 0)) {
+        alert("น้ำหนักเข่ง/ถังต้องไม่ติดลบ");
+        return;
+      }
+      if (weightItems.some(item => item.grossWeight - item.containerWeight <= 0)) {
+        alert("น้ำหนักสุทธิต้องมากกว่า 0");
+        return;
+      }
+      const wasEditing = Boolean(editingSaleId);
+      const sale = {
+        id: editingSaleId || crypto.randomUUID(),
+        billNo: $("saleBillNo").value.trim(),
+        date: $("saleDate").value,
+        customerType: isGeneralCustomer ? "general" : "member",
+        memberId: isGeneralCustomer ? "" : $("saleMember").value,
+        memberCode: selectedMember ? selectedMember.code : "",
+        memberName: selectedMember ? selectedMember.name : "",
+        customerName: isGeneralCustomer ? generalCustomerName : (selectedMember ? selectedMember.name : $("saleMemberSearch").value.trim()),
+        generalCustomerId: isGeneralCustomer ? $("generalCustomerId").value : "",
+        grossWeight: totals.grossWeight,
+        containerWeight: totals.containerWeight,
+        weightItems,
+        weight: totals.netWeight,
+        netWeight: totals.netWeight,
+        price: parseDecimal($("salePrice").value),
+        note: $("saleNote").value
+      };
+      const saveButton = $("saleForm").querySelector('button[type="submit"]');
+      try {
+        saleSaving = true;
+        saveButton.disabled = true;
+        const result = await api("saveSale", { sale });
+        const savedSale = result.sale || {};
+        const savedWeightItems = parseWeightItems(savedSale.weightItems);
+        activeReceipt = {
+          ...sale,
+          ...savedSale,
+          weightItems: savedWeightItems.length ? savedSale.weightItems : sale.weightItems
+        };
+        editingSaleId = activeReceipt.id;
+        useReturnedData(result);
+        renderReceipt(activeReceipt);
+        alert(wasEditing ? "บันทึกการแก้ไขบิลแล้ว ข้อมูลใน Google Sheet ถูกแก้ไขแล้ว" : "บันทึกบิลแล้ว กดพิมพ์บิลได้เลย");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        saleSaving = false;
+        saveButton.disabled = false;
+      }
+    });
+
+    ["saleCustomerType", "saleMemberSearch", "generalCustomerName", "saleDate", "saleBillNo", "salePrice", "saleNote"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        activeReceipt = null;
+        if (id === "saleCustomerType") updateSaleCustomerType();
+        if (id === "saleDate" && !editingSaleId) updateSaleBillNo();
+        renderReceipt(null);
+      });
+      $(id).addEventListener("change", () => {
+        activeReceipt = null;
+        if (id === "saleCustomerType") updateSaleCustomerType();
+        if (id === "saleDate" && !editingSaleId) updateSaleBillNo();
+        renderReceipt(null);
+      });
+    });
+    renderWeightLines([{ grossWeight: "", containerWeight: "" }]);
+    $("addWeightLineBtn").addEventListener("click", () => {
+      renderWeightLines([...getWeightLines(true), { grossWeight: "", containerWeight: "" }]);
+      markReceiptChanged();
+    });
+    $("newSaleBtn").addEventListener("click", resetSaleForm);
+    $("printBtn").addEventListener("click", () => window.print());
+
+    $("historyMember").addEventListener("change", renderHistory);
+    $("historyDateFrom").addEventListener("change", renderHistory);
+    $("historyDateTo").addEventListener("change", renderHistory);
+    $("historySearch").addEventListener("input", renderHistory);
+    $("printHistoryBtn").addEventListener("click", () => {
+      buildHistoryPrint();
+      printWithClass("printing-history");
+    });
+
+    $("summaryMode").addEventListener("change", updateSummaryControls);
+    ["summaryDate", "summaryMonth", "summaryYear", "summaryDateFrom", "summaryDateTo"].forEach(id => {
+      $(id).addEventListener("input", renderSummary);
+      $(id).addEventListener("change", renderSummary);
+    });
+    $("printSummaryBtn").addEventListener("click", () => {
+      buildSummaryPrint();
+      printWithClass("printing-summary");
+    });
+
+    $("expenseForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const expense = {
+        date: $("expenseDate").value,
+        type: $("expenseType").value,
+        detail: $("expenseDetail").value,
+        amount: Number($("expenseAmount").value),
+        note: $("expenseNote").value
+      };
+      try {
+        useReturnedData(await api("saveExpense", { expense }));
+        $("expenseDetail").value = "";
+        $("expenseAmount").value = "";
+        $("expenseNote").value = "";
+        alert("บันทึกรายจ่ายแล้ว");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $("settingsForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        useReturnedData(await api("saveSettings", {
+          settings: {
+            shopName: $("shopName").value,
+            shopInfo: $("shopInfo").value
+          }
+        }));
+        alert("บันทึกตั้งค่าร้านแล้ว");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
